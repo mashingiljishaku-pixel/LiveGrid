@@ -5,13 +5,13 @@
         android:label="LiveGrid"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".Account1Activity" android:exported="false"/>
+        <activity android:name=".Account2Activity" android:exported="false"/>
     </application>
 </manifest>
