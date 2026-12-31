@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'com.livegrid.app'
+    namespace 'com.livegrid.ngapp'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.livegrid.app2'
+        applicationId 'com.livegrid.ngapp'
         minSdk 24
         targetSdk 33
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
