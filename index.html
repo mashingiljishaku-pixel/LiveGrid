@@ -30,6 +30,7 @@ body.big .grid.focus{flex:1;height:auto;order:-1}
 <header>
 <div class="logo">Live<span>Grid</span></div>
 <button onclick="addGrid()">+ Add Grid</button>
+  <button onclick="refreshAll()">🔄 Refresh</button>
 <button class="dark" onclick="muteAll()">Mute All</button>
 </header>
 
@@ -46,8 +47,24 @@ function embedUrl(url){
   if(yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&playsinline=1`;
   let tw=url.match(/twitch\.tv\/([\w]+)/);
   if(tw) return `https://player.twitch.tv/?channel=${tw[1]}&parent=${location.hostname}&muted=true&autoplay=true`;
+  if(url.includes('audiomack.com/embed/')) return url;
+let am=url.match(/audiomack\.com\/([^\/]+)\/(song|album)\/([^\/\?]+)/);
+if(am) return `https://audiomack.com/embed/${am[2]}/${am[1]}/${am[3]}`;
+let sp=url.match(/open\.spotify\.com\/(?:intl-\w+\/)?(track|album|playlist|artist|episode|show)\/([\w]+)/);
+if(sp) return `https://open.spotify.com/embed/${sp[1]}/${sp[2]}`;
+let td=url.match(/tidal\.com\/(?:browse\/)?(track|album|playlist)\/([\w-]+)/);
+if(td) return `https://embed.tidal.com/${td[1]}s/${td[2]}`;
+if(url.includes('soundcloud.com/')) return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.split('?')[0])}&auto_play=true`;
+if(url.includes('music.apple.com/')) return url.replace('music.apple.com','embed.music.apple.com');
+let dz=url.match(/deezer\.com\/(?:\w+\/)?(track|album|playlist)\/(\d+)/);
+if(dz) return `https://widget.deezer.com/widget/dark/${dz[1]}/${dz[2]}`;
+let vm=url.match(/vimeo\.com\/(\d+)/);
+if(vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1&muted=1`;
+let tt=url.match(/tiktok\.com\/.*\/video\/(\d+)/);
+if(tt) return `https://www.tiktok.com/embed/v2/${tt[1]}`;
   return url;
 }
+function refreshAll(){document.querySelectorAll('iframe').forEach(f=>{let s=f.src;f.src='about:blank';setTimeout(()=>f.src=s,150)})}
 
 function layout(){
   const box=document.getElementById('grids');
