@@ -42,7 +42,7 @@ let count=0;
 
 function embedUrl(url){
   url=url.trim();
-  let yt=url.match(/(?:youtube\.com\/(?:watch\?v=|live\/)|youtu\.be\/)([\w-]+)/);
+   let yt=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/);
   if(yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&playsinline=1`;
   let tw=url.match(/twitch\.tv\/([\w]+)/);
   if(tw) return `https://player.twitch.tv/?channel=${tw[1]}&parent=${location.hostname}&muted=true&autoplay=true`;
