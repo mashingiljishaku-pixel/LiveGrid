@@ -1,4 +1,4 @@
-package com.livegrid.app;
+package com.livegrid.ngapp;
 import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.*;
