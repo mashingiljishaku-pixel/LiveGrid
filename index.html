@@ -4,10 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LiveGrid</title>
-<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}
+body{background:#0b0b0f;color:#fff;height:100vh;display:flex;flex-direction:column}
+header{height:56px;background:#15151d;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #262633}
+.logo{font-size:22px;font-weight:bold;margin-right:auto}
+.logo span{color:#ff3355}
+button{background:#ff3355;color:#fff;border:0;padding:9px 13px;border-radius:8px;font-weight:bold;cursor:pointer}
+button.dark{background:#262633}
+#grids{flex:1;display:grid;gap:6px;padding:6px;overflow:hidden}
+.grid{background:#000;border:1px solid #262633;border-radius:10px;overflow:hidden;position:relative;min-height:0}
+.grid iframe{width:100%;height:100%;border:0}
+.bar{position:absolute;top:0;left:0;right:0;height:36px;background:rgba(0,0,0,.75);display:flex;align-items:center;gap:8px;padding:0 8px;z-index:2;font-size:12px}
+.live{background:#ff0033;padding:3px 7px;border-radius:5px;font-weight:bold}
+.id{opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar button{margin-left:auto;padding:5px 9px}
+.bar button+button{margin-left:0}
+.empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;text-align:center;color:#aaa;padding:20px}
+body.big #grids{display:flex;flex-direction:column}
+body.big .grid{height:110px;flex:none}
+body.big .grid.focus{flex:1;height:auto;order:-1}
+</style>
 </head>
 <body>
-<h1>LiveGrid</h1>
-<p>Welcome to LiveGrid</p>
+<header>
+<div class="logo">Live<span>Grid</span></div>
+<button onclick="addGrid()">+ Add Grid</button>
+<button class="dark" onclick="muteAll()">Mute All</button>
+</header>
+
+<div id="grids">
+<div class="empty" id="empty">Tap + Add Grid, paste YouTube Live or Twitch link</div>
+</div>
+
+<script>
+let count=0;
+
+function embedUrl(url){
+  url=url.trim();
+  let yt=url.match(/(?:youtube\.com\/(?:watch\?v=|live\/)|youtu\.be\/)([\w-]+)/);
+  if(yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&playsinline=1`;
+  let tw=url.match(/twitch\.tv\/([\w]+)/);
+  if(tw) return `https://player.twitch.tv/?channel=${tw[1]}&parent=${location.hostname}&muted=true&autoplay=true`;
+  return url;
+}
+
+function layout(){
+  const box=document.getElementById('grids');
+  const n=box.querySelectorAll('.grid').length;
+  if(!n) return;
+  const cols=Math.ceil(Math.sqrt(n));
+  const rows=Math.ceil(n/cols);
+  box.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  box.style.gridTemplateRows=`repeat(${rows},1fr)`;
+}
+
+function addGrid(){
+  const url=prompt('Paste live stream link:');
+  if(!url) return;
+  document.getElementById('empty')?.remove();
+  count++;
+  const androidId='LG-'+Math.random().toString(16).slice(2,10).toUpperCase();
+
+  const div=document.createElement('div');
+  div.className='grid';
+  div.innerHTML=`
+    <div class="bar">
+      <span class="live">● LIVE</span>
+      <span class="id">Grid ${count} • ${androidId}</span>
+      <button class="dark" title="Big View">⛶</button>
+      <button class="dark" title="Remove">✕</button>
+    </div>
+    <iframe src="${embedUrl(url)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+
+  const [bigBtn,closeBtn]=div.querySelectorAll('button');
+  bigBtn.onclick=()=>{
+    const was=div.classList.contains('focus');
+    document.querySelectorAll('.grid').forEach(g=>g.classList.remove('focus'));
+    document.body.classList.toggle('big',!was);
+    if(!was) div.classList.add('focus');
+  };
+  closeBtn.onclick=()=>{
+    div.remove();
+    if(!document.querySelector('.grid')){
+      document.body.classList.remove('big');
+      document.getElementById('grids').innerHTML='<div class="empty" id="empty">Tap + Add Grid, paste YouTube Live or Twitch link</div>';
+    }
+    layout();
+  };
+
+  document.getElementById('grids').appendChild(div);
+  layout();
+}
+
+function muteAll(){
+  document.querySelectorAll('iframe').forEach(f=>{const s=f.src;f.src='';f.src=s;});
+}
+</script>
 </body>
 </html>
